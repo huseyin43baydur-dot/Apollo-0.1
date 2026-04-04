@@ -17,6 +17,7 @@ import AvatarScreen from '../screens/AvatarScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import AdminScreen from '../screens/AdminScreen';
 import LanguageScreen from '../screens/LanguageScreen';
+import TwoFactorSetupScreen from '../screens/TwoFactorSetupScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -93,6 +94,7 @@ export default function AppNavigator() {
           <Stack.Screen name="Permissions" component={PermissionsScreen} />
           <Stack.Screen name="Main" component={MainTabs} />
           <Stack.Screen name="Language" component={LanguageScreen} />
+          <Stack.Screen name="TwoFactorSetup" component={TwoFactorSetupScreen} />
         </>
       )}
     </Stack.Navigator>

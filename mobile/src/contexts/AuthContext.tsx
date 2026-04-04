@@ -86,7 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function updateUser(updates: Partial<User>) {
-    setUser((prev) => prev ? { ...prev, ...updates } : null);
+    setUser((prev) => {
+      if (!prev) return null;
+      const updated = { ...prev, ...updates };
+      AsyncStorage.setItem('apollo_user', JSON.stringify(updated)).catch(() => {});
+      return updated;
+    });
   }
 
   return (
