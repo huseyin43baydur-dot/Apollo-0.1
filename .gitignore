@@ -23,7 +23,6 @@ mobile/android/build/
 mobile/ios/build/
 mobile/ios/Pods/
 mobile/.expo/
-mobile/expo-env.d.ts
 
 # Database files
 *.db
