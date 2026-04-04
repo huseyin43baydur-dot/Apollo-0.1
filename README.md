@@ -100,10 +100,46 @@ npm run dev
 
 ### Mobile Setup
 
+Apollo-0.1 mobile is an **Expo** application. You can run it with Expo Go (no build required) or build native binaries with EAS Build.
+
+#### Quick Start (Expo Go — no Android Studio / Xcode needed)
+
 ```bash
+# 1. Install Node.js 18+ if you haven't already
+
+# 2. Install Expo CLI globally
+npm install -g expo-cli
+
+# 3. Install dependencies
 cd mobile
 npm install
-npx react-native run-android  # or run-ios
+
+# 4. Start the development server
+npx expo start
+```
+
+Then scan the QR code with the **Expo Go** app on your phone:
+- **Android** — Install [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent) from the Play Store
+- **iOS** — Install [Expo Go](https://apps.apple.com/app/expo-go/id982107779) from the App Store
+
+> **Important:** Make sure your backend is running and set `APOLLO_API_URL` in your environment, or update the base URL in `src/services/apiService.ts`.
+
+#### Run on Emulator / Simulator
+
+```bash
+# Android emulator (requires Android Studio)
+npx expo run:android
+
+# iOS simulator (requires Xcode, macOS only)
+npx expo run:ios
+```
+
+#### Production Build (EAS Build)
+
+```bash
+npm install -g eas-cli
+eas build --platform android    # Android APK/AAB
+eas build --platform ios        # iOS IPA
 ```
 
 ---
@@ -176,13 +212,15 @@ Key endpoints:
 - **winston** - Logging
 - **helmet** + **cors** - Security
 
-### Mobile (React Native)
+### Mobile (Expo + React Native)
+- **Expo SDK 50** — managed workflow, Expo Go compatible
 - **React Native** 0.73
-- **@react-navigation** - Navigation
-- **react-native-svg** - Avatar rendering
-- **i18next** + **react-i18next** - Internationalization
-- **axios** - HTTP client
-- **AsyncStorage** - Local storage
+- **@react-navigation** — Navigation
+- **react-native-svg** — Avatar rendering
+- **i18next** + **react-i18next** — Internationalization (21 languages)
+- **axios** — HTTP client
+- **AsyncStorage** — Local storage
+- **expo-status-bar** — Status bar control
 
 ---
 

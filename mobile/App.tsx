@@ -4,10 +4,11 @@
  */
 
 import React, { useEffect } from 'react';
-import { StatusBar, LogBox } from 'react-native';
+import { LogBox } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 
 import { AuthProvider } from './src/contexts/AuthContext';
 import { LanguageProvider } from './src/contexts/LanguageContext';
@@ -29,7 +30,7 @@ function App(): React.JSX.Element {
           <AuthProvider>
             <AvatarProvider>
               <NavigationContainer>
-                <StatusBar barStyle="light-content" backgroundColor="#0A0E21" />
+                <StatusBar style="light" backgroundColor="#0A0E21" />
                 <AppNavigator />
               </NavigationContainer>
             </AvatarProvider>
