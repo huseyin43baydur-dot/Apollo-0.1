@@ -1,0 +1,43 @@
+{
+  "name": "Apollo",
+  "displayName": "Apollo",
+  "expo": {
+    "name": "Apollo",
+    "slug": "apollo",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./src/assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#1a1a2e"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.apollo.assistant",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Apollo needs camera access to take photos.",
+        "NSPhotoLibraryUsageDescription": "Apollo needs photo library access.",
+        "NSContactsUsageDescription": "Apollo needs contacts access.",
+        "NSCalendarsUsageDescription": "Apollo needs calendar access.",
+        "NSMicrophoneUsageDescription": "Apollo needs microphone access for voice features."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1a1a2e"
+      },
+      "package": "com.apollo.assistant",
+      "permissions": [
+        "CAMERA",
+        "READ_CONTACTS",
+        "WRITE_CONTACTS",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "RECORD_AUDIO"
+      ]
+    }
+  }
+}
