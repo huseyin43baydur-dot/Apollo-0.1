@@ -29,6 +29,8 @@ ios/
 
 # Expo EAS
 eas-build-pre-install.sh
+android-service-account.json
 
 # TypeScript
 *.tsbuildinfo
+expo-env.d.ts

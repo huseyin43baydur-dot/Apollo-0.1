@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+.git
+.gitignore
+README.md

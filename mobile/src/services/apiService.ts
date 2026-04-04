@@ -1,6 +1,10 @@
 import axios, { AxiosInstance } from 'axios';
+import Constants from 'expo-constants';
 
-const API_BASE_URL = (typeof process !== 'undefined' && process.env && process.env.APOLLO_API_URL) || 'http://localhost:3000/api';
+const API_BASE_URL: string =
+  (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl ||
+  (typeof process !== 'undefined' && process.env?.APOLLO_API_URL) ||
+  'http://localhost:3000/api';
 
 class ApiService {
   private client: AxiosInstance;

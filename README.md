@@ -82,7 +82,24 @@ Apollo-0.1/
 
 ## 🚀 Getting Started
 
-### Backend Setup
+### Option A — Docker (Hızlı Başlangıç)
+
+```bash
+# 1. Ortam değişkenlerini ayarla
+cp backend/.env.example .env
+# .env dosyasını düzenle: JWT_SECRET, ENCRYPTION_KEY, ANTHROPIC_API_KEY, ADMIN_PASSWORD
+
+# 2. Stack'i başlat
+docker compose up -d
+
+# Backend http://localhost:3000 adresinde çalışacak
+```
+
+---
+
+### Option B — Manuel Kurulum
+
+#### Backend Setup
 
 ```bash
 cd backend
@@ -94,25 +111,29 @@ npm run dev
 
 **Required environment variables:**
 - `ANTHROPIC_API_KEY` - Your Anthropic Claude API key
-- `JWT_SECRET` - Secure random string for JWT
-- `ENCRYPTION_KEY` - 32-character encryption key
+- `JWT_SECRET` - Secure random string for JWT (min 32 chars)
+- `ENCRYPTION_KEY` - Exactly 32-character encryption key
+- `ENCRYPTION_IV` - Exactly 16-character IV
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD` - Admin credentials
 
-### Mobile Setup
+#### Mobile Setup
 
 Apollo-0.1 mobile is an **Expo** application. You can run it with Expo Go (no build required) or build native binaries with EAS Build.
 
-#### Quick Start (Expo Go — no Android Studio / Xcode needed)
+##### Quick Start (Expo Go — no Android Studio / Xcode needed)
 
 ```bash
-# 1. Install Node.js 18+ if you haven't already
+# 1. Install Node.js 20+ if you haven't already
 
-# 2. Install Expo CLI globally
-npm install -g expo-cli
-
-# 3. Install dependencies
+# 2. Install dependencies
 cd mobile
 npm install
+
+# 3. Set your backend URL (replace with your local IP if on a real device)
+export APOLLO_API_URL=http://192.168.1.x:3000/api   # iOS/Android device
+# OR for emulator:
+# export APOLLO_API_URL=http://10.0.2.2:3000/api    # Android emulator
+# export APOLLO_API_URL=http://localhost:3000/api    # iOS simulator
 
 # 4. Start the development server
 npx expo start
@@ -122,9 +143,7 @@ Then scan the QR code with the **Expo Go** app on your phone:
 - **Android** — Install [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent) from the Play Store
 - **iOS** — Install [Expo Go](https://apps.apple.com/app/expo-go/id982107779) from the App Store
 
-> **Important:** Make sure your backend is running and set `APOLLO_API_URL` in your environment, or update the base URL in `src/services/apiService.ts`.
-
-#### Run on Emulator / Simulator
+##### Run on Emulator / Simulator
 
 ```bash
 # Android emulator (requires Android Studio)
@@ -134,13 +153,28 @@ npx expo run:android
 npx expo run:ios
 ```
 
-#### Production Build (EAS Build)
+##### Production Build (EAS Build)
 
 ```bash
+# 1. Expo hesabı oluştur ve giriş yap
 npm install -g eas-cli
-eas build --platform android    # Android APK/AAB
-eas build --platform ios        # iOS IPA
+eas login
+
+# 2. EAS projesini başlat (ilk kez)
+cd mobile
+eas init
+
+# 3. Android APK (dahili dağıtım / test)
+APOLLO_API_URL=https://api.yourdomain.com/api eas build --platform android --profile preview
+
+# 4. Android AAB (Google Play Store)
+APOLLO_API_URL=https://api.yourdomain.com/api eas build --platform android --profile production
+
+# 5. iOS IPA (App Store)
+APOLLO_API_URL=https://api.yourdomain.com/api eas build --platform ios --profile production
 ```
+
+> **Not:** Production buildlerde `APOLLO_API_URL` ortam değişkenini `eas.json` içinde veya EAS proje ayarlarındaki secret olarak tanımlayın.
 
 ---
 
