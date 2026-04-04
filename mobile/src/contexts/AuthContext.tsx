@@ -33,6 +33,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadStoredAuth();
   }, []);
 
+  useEffect(() => {
+    apiService.setLogoutCallback(() => {
+      setUser(null);
+      setAccessToken(null);
+    });
+  }, []);
+
   async function loadStoredAuth() {
     try {
       const storedToken = await AsyncStorage.getItem('apollo_access_token');

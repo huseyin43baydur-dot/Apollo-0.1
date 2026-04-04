@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useAuth } from '../contexts/AuthContext';
+import type { AuthStackParamList, AppStackParamList, MainTabParamList } from '../types/navigation';
+import { HomeIcon, ChatIcon, AvatarIcon, SettingsIcon, AdminIcon } from '../components/icons/TabIcons';
 
 // Screens
 import SplashScreen from '../screens/SplashScreen';
@@ -19,8 +22,9 @@ import AdminScreen from '../screens/AdminScreen';
 import LanguageScreen from '../screens/LanguageScreen';
 import TwoFactorSetupScreen from '../screens/TwoFactorSetupScreen';
 
-const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const AppStack = createNativeStackNavigator<AppStackParamList>();
+const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function MainTabs() {
   const { user } = useAuth();
@@ -33,36 +37,53 @@ function MainTabs() {
           backgroundColor: '#0A0E21',
           borderTopColor: '#1C2340',
           paddingBottom: 5,
+          height: 60,
         },
         tabBarActiveTintColor: '#3498DB',
         tabBarInactiveTintColor: '#7F8C8D',
+        tabBarLabelStyle: { fontSize: 11, marginBottom: 4 },
       }}
     >
       <Tab.Screen
         name="Home"
         component={HomeScreen}
-        options={{ tabBarLabel: 'Ana Sayfa', tabBarIcon: () => null }}
+        options={{
+          tabBarLabel: 'Ana Sayfa',
+          tabBarIcon: ({ color }) => <HomeIcon color={color} size={22} />,
+        }}
       />
       <Tab.Screen
         name="Chat"
         component={ChatScreen}
-        options={{ tabBarLabel: 'Sohbet', tabBarIcon: () => null }}
+        options={{
+          tabBarLabel: 'Sohbet',
+          tabBarIcon: ({ color }) => <ChatIcon color={color} size={22} />,
+        }}
       />
       <Tab.Screen
         name="Avatar"
         component={AvatarScreen}
-        options={{ tabBarLabel: 'Avatar', tabBarIcon: () => null }}
+        options={{
+          tabBarLabel: 'Avatar',
+          tabBarIcon: ({ color }) => <AvatarIcon color={color} size={22} />,
+        }}
       />
       <Tab.Screen
         name="Settings"
         component={SettingsScreen}
-        options={{ tabBarLabel: 'Ayarlar', tabBarIcon: () => null }}
+        options={{
+          tabBarLabel: 'Ayarlar',
+          tabBarIcon: ({ color }) => <SettingsIcon color={color} size={22} />,
+        }}
       />
       {user?.role === 'admin' && (
         <Tab.Screen
           name="Admin"
           component={AdminScreen}
-          options={{ tabBarLabel: 'Yönetici', tabBarIcon: () => null }}
+          options={{
+            tabBarLabel: 'Yönetici',
+            tabBarIcon: ({ color }) => <AdminIcon color={color} size={22} />,
+          }}
         />
       )}
     </Tab.Navigator>
@@ -71,32 +92,42 @@ function MainTabs() {
 
 export default function AppNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [hasOnboarded, setHasOnboarded] = useState<boolean | null>(null);
 
-  if (isLoading) {
+  useEffect(() => {
+    AsyncStorage.getItem('apollo_onboarded').then((value) => {
+      setHasOnboarded(value === 'true');
+    });
+  }, []);
+
+  if (isLoading || hasOnboarded === null) {
+    const SplashStack = createNativeStackNavigator();
     return (
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Splash" component={SplashScreen} />
-      </Stack.Navigator>
+      <SplashStack.Navigator screenOptions={{ headerShown: false }}>
+        <SplashStack.Screen name="Splash" component={SplashScreen} />
+      </SplashStack.Navigator>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+        {!hasOnboarded && (
+          <AuthStack.Screen name="Onboarding" component={OnboardingScreen} />
+        )}
+        <AuthStack.Screen name="Auth" component={AuthScreen} />
+        <AuthStack.Screen name="TwoFactor" component={TwoFactorScreen} />
+      </AuthStack.Navigator>
     );
   }
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {!isAuthenticated ? (
-        <>
-          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-          <Stack.Screen name="Auth" component={AuthScreen} />
-          <Stack.Screen name="TwoFactor" component={TwoFactorScreen} />
-        </>
-      ) : (
-        <>
-          <Stack.Screen name="LegalAgreement" component={LegalAgreementScreen} />
-          <Stack.Screen name="Permissions" component={PermissionsScreen} />
-          <Stack.Screen name="Main" component={MainTabs} />
-          <Stack.Screen name="Language" component={LanguageScreen} />
-          <Stack.Screen name="TwoFactorSetup" component={TwoFactorSetupScreen} />
-        </>
-      )}
-    </Stack.Navigator>
+    <AppStack.Navigator screenOptions={{ headerShown: false }}>
+      <AppStack.Screen name="LegalAgreement" component={LegalAgreementScreen} />
+      <AppStack.Screen name="Permissions" component={PermissionsScreen} />
+      <AppStack.Screen name="Main" component={MainTabs} />
+      <AppStack.Screen name="Language" component={LanguageScreen} />
+      <AppStack.Screen name="TwoFactorSetup" component={TwoFactorSetupScreen} />
+    </AppStack.Navigator>
   );
 }

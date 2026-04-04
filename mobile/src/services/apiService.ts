@@ -1,4 +1,5 @@
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 
 const API_BASE_URL: string =
@@ -9,6 +10,9 @@ const API_BASE_URL: string =
 class ApiService {
   private client: AxiosInstance;
   private token: string | null = null;
+  private refreshing = false;
+  private refreshQueue: Array<(token: string | null) => void> = [];
+  private onLogout: (() => void) | null = null;
 
   constructor() {
     this.client = axios.create({
@@ -21,7 +25,60 @@ class ApiService {
 
     this.client.interceptors.response.use(
       (response) => response.data,
-      (error) => {
+      async (error) => {
+        const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+
+        // Auto-refresh on 401
+        if (error.response?.status === 401 && !originalRequest._retry) {
+          originalRequest._retry = true;
+
+          if (this.refreshing) {
+            // Queue subsequent 401s until refresh completes
+            return new Promise((resolve, reject) => {
+              this.refreshQueue.push((newToken) => {
+                if (newToken) {
+                  originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
+                  resolve(this.client(originalRequest));
+                } else {
+                  reject(new Error('Session expired'));
+                }
+              });
+            });
+          }
+
+          this.refreshing = true;
+          try {
+            const storedRefreshToken = await AsyncStorage.getItem('apollo_refresh_token');
+            if (!storedRefreshToken) throw new Error('No refresh token');
+
+            const response = await this.client.post('/auth/refresh', {
+              refreshToken: storedRefreshToken,
+            });
+            const { accessToken: newToken, refreshToken: newRefreshToken } = response as any;
+
+            this.setToken(newToken);
+            await AsyncStorage.setItem('apollo_access_token', newToken);
+            if (newRefreshToken) {
+              await AsyncStorage.setItem('apollo_refresh_token', newRefreshToken);
+            }
+
+            this.refreshQueue.forEach((cb) => cb(newToken));
+            this.refreshQueue = [];
+
+            originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
+            return this.client(originalRequest);
+          } catch (_refreshErr) {
+            this.refreshQueue.forEach((cb) => cb(null));
+            this.refreshQueue = [];
+            this.setToken(null);
+            await AsyncStorage.multiRemove(['apollo_access_token', 'apollo_refresh_token', 'apollo_user']);
+            this.onLogout?.();
+            return Promise.reject(new Error('Session expired. Please log in again.'));
+          } finally {
+            this.refreshing = false;
+          }
+        }
+
         if (error.response) {
           const { status, data } = error.response;
           const message = data?.error || data?.message || 'An error occurred';
@@ -44,6 +101,10 @@ class ApiService {
     } else {
       delete this.client.defaults.headers.common['Authorization'];
     }
+  }
+
+  setLogoutCallback(callback: () => void) {
+    this.onLogout = callback;
   }
 
   async get(path: string, params?: object) {
