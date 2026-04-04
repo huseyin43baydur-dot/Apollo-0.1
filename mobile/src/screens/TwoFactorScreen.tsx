@@ -4,12 +4,14 @@ import {
   Alert, ActivityIndicator,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function TwoFactorScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { login } = useAuth();
+  const { t } = useTranslation();
 
   const { email, password } = route.params || {};
   const [code, setCode] = useState('');
@@ -17,7 +19,7 @@ export default function TwoFactorScreen() {
 
   async function handleVerify() {
     if (code.length !== 6) {
-      Alert.alert('Hata', '6 haneli kodu girin');
+      Alert.alert(t('common.error'), t('auth.twoFactorCode'));
       return;
     }
 
@@ -25,7 +27,7 @@ export default function TwoFactorScreen() {
     try {
       await login(email, password, code);
     } catch (err: any) {
-      Alert.alert('Hata', err.message || 'Geçersiz kod');
+      Alert.alert(t('common.error'), err.message || t('errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -34,14 +36,14 @@ export default function TwoFactorScreen() {
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.back} onPress={() => navigation.goBack()}>
-        <Text style={styles.backText}>← Geri</Text>
+        <Text style={styles.backText}>← {t('common.back')}</Text>
       </TouchableOpacity>
 
       <View style={styles.content}>
         <Text style={styles.icon}>🔐</Text>
-        <Text style={styles.title}>İki Faktörlü Doğrulama</Text>
+        <Text style={styles.title}>{t('auth.twoFactor')}</Text>
         <Text style={styles.description}>
-          Authenticator uygulamanızdaki 6 haneli kodu girin
+          {t('auth.twoFactorInstructions')}
         </Text>
 
         <TextInput
@@ -64,7 +66,7 @@ export default function TwoFactorScreen() {
           {loading ? (
             <ActivityIndicator color="white" />
           ) : (
-            <Text style={styles.buttonText}>Doğrula</Text>
+            <Text style={styles.buttonText}>{t('common.confirm')}</Text>
           )}
         </TouchableOpacity>
       </View>
