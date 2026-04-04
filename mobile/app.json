@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "Apollo-0.1",
+    "slug": "apollo-01",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0E21"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.apollo.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Apollo uses the camera for avatar face tracking and user detection.",
+        "NSMicrophoneUsageDescription": "Apollo uses the microphone for voice input and speech recognition.",
+        "NSPhotoLibraryUsageDescription": "Apollo uses the photo library to let you set a profile picture.",
+        "NSContactsUsageDescription": "Apollo can access contacts to help you communicate better.",
+        "NSCalendarsUsageDescription": "Apollo can access your calendar to help manage your schedule.",
+        "NSFaceIDUsageDescription": "Apollo uses Face ID for secure biometric authentication."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0E21"
+      },
+      "package": "com.apollo.app",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_CONTACTS",
+        "READ_CALENDAR",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "VIBRATE",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
+      ]
+    },
+    "plugins": [
+      "react-native-camera",
+      "react-native-permissions"
+    ]
+  }
+}
