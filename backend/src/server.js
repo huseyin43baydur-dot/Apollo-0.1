@@ -91,9 +91,11 @@ app.use((err, req, res, _next) => {
   });
 });
 
-app.listen(PORT, () => {
-  logger.info(`Apollo-0.1 Backend running on port ${PORT}`);
-  logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    logger.info(`Apollo-0.1 Backend running on port ${PORT}`);
+    logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
+  });
+}
 
 module.exports = app;
